@@ -35,7 +35,7 @@ typedef std::variant<lua::integer, lua::num, lua::str, lua::boolean> all;
 // Set a new global variable (run before calling 'run()')
 void setGlobal(lua::str name, lua::all value);
 // Initializes a new Lua State
-lua::integer newstate();
+lua::State* newstate();
 // Initializes all globals and runs a file
 int run(lua::str file);
 // Initializes all globals and runs a string
@@ -77,14 +77,10 @@ void r_seti(lua::integer pos, lua::integer idx = -1);
 
 // VARIABLES
 
-// Vector of globals' names
-inline std::vector<lua::str> globalNames;
-// Vector of globals' values
-inline std::vector<lua::all> globalValues;
-// Global Lua States
-inline std::vector<lua::State*> Ls;
-// Global index of the current Lua State
-inline lua::integer Li;
+// Vector of globals
+inline std::vector<std::tuple<lua::str, lua::all>> globals;
+// Global Lua State
+inline lua::State* L;
 
 }  // namespace lua
 
