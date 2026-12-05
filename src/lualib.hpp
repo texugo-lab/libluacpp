@@ -24,6 +24,18 @@ typedef uint32_t u32;
 typedef uint64_t u64;
 
 namespace lua {
+
+typedef enum type {
+	none = LUA_TNONE,
+	nil = LUA_TNIL,
+	lightdata = LUA_TLIGHTUSERDATA,
+	number = LUA_TNUMBER,
+	string = LUA_TSTRING,
+	table = LUA_TTABLE,
+	function = LUA_TFUNCTION,
+	userdata = LUA_TUSERDATA,
+	thread = LUA_TTHREAD,
+} types;
 typedef lua_Integer												  inte;
 typedef std::string												  str;
 typedef lua_Number												  num;
@@ -58,7 +70,7 @@ lua::num tonumber(lua::inte idx = -1);
 // Returns the string version of the last item on the stack
 lua::str tostring(lua::inte idx = -1);
 // Returns the vector(pair with a optional name(1o) and the value(2o)) version of the last item on the stack
-std::vector<std::pair<lua::all, lua::str>> toarray(lua::inte idx = -1);
+std::vector<std::pair<lua::all, lua::types>> toarray(lua::inte idx = -1);
 // Checks if the last item on the stack is a string
 lua::boolean isstring(lua::inte idx = -1);
 // Checks if the last item on the stack is a number
@@ -82,11 +94,13 @@ std::optional<lua::all> geti(lua::inte pos, lua::inte idx = -1);
 // Sets the item on the index 'pos' in the array on the stack
 void seti(lua::inte pos, lua::inte idx = -1);
 // Returns the item on the index 'pos' in the array on the stack (RAW)
-std::optional<lua::all> r_geti(lua::inte pos, lua::inte idx = -1);
+std::optional<lua::all> raw_geti(lua::inte pos, lua::inte idx = -1);
 // Sets the item on the index 'pos' in the array on the stack (RAW)
-void r_seti(lua::inte pos, lua::inte idx = -1);
-// Returns the name of the type of the last item on the stack
-std::string type(lua::inte idx = -1);
+void raw_seti(lua::inte pos, lua::inte idx = -1);
+// Returns the type of the last item on the stack
+lua::types type(lua::inte idx = -1);
+// Returns the name of the given type
+std::string gettypename(lua::types type);
 
 // VARIABLES
 
