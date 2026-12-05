@@ -2,6 +2,7 @@
 #define FLTCC_LUA
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <tuple>
 #include <variant>
@@ -23,61 +24,73 @@ typedef uint32_t u32;
 typedef uint64_t u64;
 
 namespace lua {
-typedef int															 integer;
-typedef std::string													 str;
-typedef double														 num;
-typedef bool														 boolean;
-typedef lua_State													 State;
-typedef lua_CFunction												 func;
-typedef std::tuple<lua::integer, lua::num, lua::str, lua::boolean>	 multi;
-typedef std::variant<lua::integer, lua::num, lua::str, lua::boolean> all;
+typedef lua_Integer												  inte;
+typedef std::string												  str;
+typedef lua_Number												  num;
+typedef bool													  boolean;
+typedef lua_State												  State;
+typedef lua_CFunction											  func;
+typedef std::tuple<lua::inte, lua::num, lua::str, lua::boolean>	  multi;
+typedef std::variant<lua::inte, lua::num, lua::str, lua::boolean> all;
 
-// Set a new global variable (run before calling 'run()')
+// Functions
+
+// Set a new global variable (run before calling 'run()' or 'runstring()')
 void setGlobal(lua::str name, lua::all value);
 // Initializes a new Lua State
 lua::State* newstate();
 // Initializes all globals and runs a file
-int run(lua::str file);
+int run(lua::str file, int expectedreturn = 0);
 // Initializes all globals and runs a string
-void runString(lua::str string);
+void runstring(lua::str string, int expectedreturn = 0);
 // Pops n amount of items off the stack
-void pop(lua::integer n = 1);
+void pop(lua::inte n = 1);
 // Closes the global Lua State
 void close();
 // Closes the global Lua State and exits with the determined exit code
-void end(lua::integer code);
+void end(lua::inte code);
 // Returns the integer version of the last item on the stack
-lua::integer tointeger(lua::integer idx = -1);
+lua::inte tointeger(lua::inte idx = -1);
 // Returns the boolean version of the last item on the stack
-lua::boolean toboolean(lua::integer idx = -1);
+lua::boolean toboolean(lua::inte idx = -1);
 // Returns the number(double) version of the last item on the stack
-lua::num tonumber(lua::integer idx = -1);
+lua::num tonumber(lua::inte idx = -1);
 // Returns the string version of the last item on the stack
-lua::str tostring(lua::integer idx = -1);
+lua::str tostring(lua::inte idx = -1);
+// Returns the vector(pair with a optional name(1o) and the value(2o)) version of the last item on the stack
+std::vector<std::pair<lua::all, lua::str>> toarray(lua::inte idx = -1);
 // Checks if the last item on the stack is a string
-lua::boolean isstring(lua::integer idx = -1);
+lua::boolean isstring(lua::inte idx = -1);
 // Checks if the last item on the stack is a number
-lua::boolean isnumber(lua::integer idx = -1);
+lua::boolean isnumber(lua::inte idx = -1);
 // Checks if the last item on the stack is a boolean
-lua::boolean isboolean(lua::integer idx = -1);
+lua::boolean isboolean(lua::inte idx = -1);
 // Checks if the last item on the stack is an integer
-lua::boolean isinteger(lua::integer idx = -1);
+lua::boolean isinteger(lua::inte idx = -1);
+// Checks if the last item on the stack is none
+lua::boolean isnoneornil(lua::inte idx = -1);
+// Checks if the last item on the stack is nil
+lua::boolean isnil(lua::inte idx = -1);
+// Checks if the last item on the stack is nil or none
+lua::boolean isnone(lua::inte idx = -1);
 // Returns the length of the array on the stack
-lua::integer getlen(lua::integer idx = -1);
+lua::inte getlen(lua::inte idx = -1);
 // Pushes the Field from the array on the stack
-void getfield(lua::str, lua::integer idx = -1);
+void getfield(lua::str, lua::inte idx = -1);
 // Returns the item on the index 'pos' in the array on the stack
-lua::multi geti(lua::integer pos, lua::integer idx = -1);
+std::optional<lua::all> geti(lua::inte pos, lua::inte idx = -1);
 // Sets the item on the index 'pos' in the array on the stack
-void seti(lua::integer pos, lua::integer idx = -1);
+void seti(lua::inte pos, lua::inte idx = -1);
 // Returns the item on the index 'pos' in the array on the stack (RAW)
-lua::multi r_geti(lua::integer pos, lua::integer idx = -1);
+std::optional<lua::all> r_geti(lua::inte pos, lua::inte idx = -1);
 // Sets the item on the index 'pos' in the array on the stack (RAW)
-void r_seti(lua::integer pos, lua::integer idx = -1);
+void r_seti(lua::inte pos, lua::inte idx = -1);
+// Returns the name of the type of the last item on the stack
+std::string type(lua::inte idx = -1);
 
 // VARIABLES
 
-// Vector of globals
+// Vector of globals variables to be initialized
 inline std::vector<std::tuple<lua::str, lua::all>> globals;
 // Global Lua State
 inline lua::State* L;

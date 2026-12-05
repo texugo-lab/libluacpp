@@ -1,5 +1,5 @@
-libluacpp.a: src/lua.cpp
+libluacpp.a: src/lua.cpp src/lualib.hpp
 	make -C lua
-	$(CXX) $^ -c -o src/luacpp.o
+	$(CXX) src/lua.cpp -c -o src/luacpp.o
 	ar rc libluacpp.a src/luacpp.o $(filter-out lua/lua.o, $(wildcard lua/*.o))
 	ranlib libluacpp.a
