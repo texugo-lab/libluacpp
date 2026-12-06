@@ -1,2 +1,2 @@
-luacpp.o
+libluacpp.a
 src/luacpp.o

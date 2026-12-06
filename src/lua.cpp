@@ -76,19 +76,23 @@ void end(lua::inte code = 0) {
 }
 
 // USEFUL FUNCTIONS
-lua::inte									 tointeger(lua::inte idx) { return lua_tointeger(lua::L, idx); }
-lua::boolean								 toboolean(lua::inte idx) { return lua_toboolean(lua::L, idx) == 1; }
-lua::num									 tonumber(lua::inte idx) { return lua_tonumber(lua::L, idx); }
-lua::str									 tostring(lua::inte idx) { return std::string(lua_tostring(lua::L, idx)); }
-std::vector<std::pair<lua::all, lua::types>> toarray(lua::inte idx) {
-	std::vector<std::pair<lua::all, lua::types>> array;
+lua::inte								   tointeger(lua::inte idx) { return lua_tointeger(lua::L, idx); }
+lua::boolean							   toboolean(lua::inte idx) { return lua_toboolean(lua::L, idx) == 1; }
+lua::num								   tonumber(lua::inte idx) { return lua_tonumber(lua::L, idx); }
+lua::str								   tostring(lua::inte idx) { return std::string(lua_tostring(lua::L, idx)); }
+std::vector<std::pair<lua::all, lua::str>> toarray(lua::inte idx) {
+	std::vector<std::pair<lua::all, lua::str>> array;
 
+	if (lua::type() != "table") {
+		std::cerr << lua::message("Index is not a table\n");
+		return {};
+	}
 	lua::inte len = lua::getlen();
 	for (int i = 0; i < len; i++) {
 		lua_rawgeti(lua::L, -1, i + 1);
-		lua::types type = lua::type();
+		lua::str type = lua::type();
 		lua::pop();
-		array.push_back({lua::raw_geti(i + 1).value(), type});
+		array.push_back({lua::r_geti(i + 1).value(), type});
 	}
 
 	return array;
@@ -101,8 +105,7 @@ lua::boolean isnoneornil(lua::inte idx) { return lua_isnoneornil(lua::L, idx) ==
 lua::boolean isnil(lua::inte idx) { return lua_isnil(lua::L, idx) == 1; }
 lua::boolean isnone(lua::inte idx) { return lua_isnone(lua::L, idx) == 1; }
 void		 pop(lua::inte n) { lua_pop(lua::L, n); }
-lua::types	 type(lua::inte idx) { return (lua::types)lua_type(lua::L, idx); }
-std::string	 gettypename(lua::types type) { return std::string(lua_typename(lua::L, lua::type())); }
+std::string	 type(lua::inte idx) { return std::string(lua_typename(lua::L, lua_type(lua::L, idx))); }
 
 // ARRAY AND TABLE
 lua::inte getlen(lua::inte idx) {
@@ -129,7 +132,7 @@ std::optional<lua::all> geti(lua::inte pos, lua::inte idx) {
 void seti(lua::inte pos, lua::inte idx) { lua_seti(lua::L, idx, pos); }
 
 // --------------  RAW   --------------
-std::optional<lua::all> raw_geti(lua::inte pos, lua::inte idx) {
+std::optional<lua::all> r_geti(lua::inte pos, lua::inte idx) {
 	lua_rawgeti(lua::L, idx, pos);
 	lua::all value = {};
 	if (lua::isinteger()) value = lua::tointeger();
@@ -139,6 +142,6 @@ std::optional<lua::all> raw_geti(lua::inte pos, lua::inte idx) {
 	lua::pop();
 	return value;
 }
-void raw_seti(lua::inte pos, lua::inte idx) { lua_rawseti(lua::L, idx, pos); }
+void r_seti(lua::inte pos, lua::inte idx) { lua_rawseti(lua::L, idx, pos); }
 
 };	// namespace lua
